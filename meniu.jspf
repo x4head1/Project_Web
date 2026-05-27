@@ -1,0 +1,20 @@
+<%
+    String rolMeniu = (String) session.getAttribute("rol");
+%>
+<nav>
+    <a href="index.jsp">Home</a>
+    <% if ("Specialist".equals(rolMeniu)) { %>
+        <a href="specialist-dashboard.jsp">Dashboard</a>
+        <a href="specialist.jsp">Packages</a>
+        <a href="reports.jsp">Performance</a>
+    <% } else if ("Antreprenor".equals(rolMeniu)) { %>
+        <a href="client-dashboard.jsp">Dashboard</a>
+        <a href="plans.jsp">Subscriptions</a>
+        <a href="campaigns.jsp">Campaigns</a>
+        <a href="reports.jsp">Reports</a>
+        <a href="billing.jsp">Billing</a>
+    <% } else { %>
+        <a href="plans.jsp">Subscriptions</a>
+        <a href="login.jsp">Login</a>
+    <% } %>
+</nav>
