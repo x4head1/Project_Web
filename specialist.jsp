@@ -31,6 +31,24 @@
             } else if ("arhiveaza".equals(actiune)) {
                 beanPost.arhiveazaPachet(Integer.parseInt(request.getParameter("id_pachet")));
                 mesaj = "Package has been archived.";
+            } else if ("restore".equals(actiune) || "delete".equals(actiune)) {
+                String statusNou = "restore".equals(actiune) ? "Published" : "Deleted";
+                Class.forName("com.mysql.cj.jdbc.Driver");
+                try (Connection con = DriverManager.getConnection(
+                        "jdbc:mysql://localhost:3306/reachly?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+                        "root", "12345");
+                     PreparedStatement ps = con.prepareStatement("UPDATE pachete SET status = ? WHERE id_pachet = ?;")) {
+                    ps.setString(1, statusNou);
+                    ps.setInt(2, Integer.parseInt(request.getParameter("id_pachet")));
+                    int updated = ps.executeUpdate();
+                    if (updated > 0 && "restore".equals(actiune)) {
+                        mesaj = "Package has been restored.";
+                    } else if (updated > 0) {
+                        mesaj = "Package has been deleted.";
+                    } else {
+                        mesaj = "Package could not be updated.";
+                    }
+                }
             }
             beanPost.disconnect();
         } catch (Exception e) {
@@ -76,15 +94,27 @@
             %>
             <article class="list-card">
                 <div>
-                    <span class="pill"><%= rs.getString("status") %></span>
+                    <span class="pill <%= "Archived".equals(rs.getString("status")) ? "pill-archived" : "pill-active" %>"><%= rs.getString("status") %></span>
                     <h2><%= rs.getString("nume_pachet") %></h2>
                     <p><%= rs.getDouble("pret_lunar") %> RON · <%= rs.getInt("reach_estimat") %> reach · <%= rs.getInt("campanii_maxime") %> campaigns</p>
                 </div>
-                <form method="post" action="specialist.jsp">
-                    <input type="hidden" name="actiune" value="arhiveaza">
-                    <input type="hidden" name="id_pachet" value="<%= rs.getInt("id_pachet") %>">
-                    <button type="submit">Archive</button>
-                </form>
+                <div class="package-actions">
+                    <form method="post" action="specialist.jsp">
+                        <input type="hidden" name="actiune" value="arhiveaza">
+                        <input type="hidden" name="id_pachet" value="<%= rs.getInt("id_pachet") %>">
+                        <button class="warning-button" type="submit">Archive</button>
+                    </form>
+                    <form method="post" action="specialist.jsp">
+                        <input type="hidden" name="actiune" value="restore">
+                        <input type="hidden" name="id_pachet" value="<%= rs.getInt("id_pachet") %>">
+                        <button class="success-button" type="submit">Restore</button>
+                    </form>
+                    <form method="post" action="specialist.jsp">
+                        <input type="hidden" name="actiune" value="delete">
+                        <input type="hidden" name="id_pachet" value="<%= rs.getInt("id_pachet") %>">
+                        <button class="danger-button" type="submit">Delete</button>
+                    </form>
+                </div>
             </article>
             <%
                     }

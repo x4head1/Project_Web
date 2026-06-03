@@ -1,20 +1,19 @@
 <%
     String rolMeniu = (String) session.getAttribute("rol");
+    String paginaCurenta = request.getRequestURI();
 %>
 <nav>
-    <a href="index.jsp">Home</a>
     <% if ("Specialist".equals(rolMeniu)) { %>
-        <a href="specialist-dashboard.jsp">Dashboard</a>
-        <a href="specialist.jsp">Packages</a>
-        <a href="reports.jsp">Performance</a>
+        <a class="<%= paginaCurenta.endsWith("/index.jsp") || paginaCurenta.endsWith("/") ? "active" : "" %>" href="index.jsp">Home</a>
+        <a class="<%= paginaCurenta.endsWith("/specialist-dashboard.jsp") ? "active" : "" %>" href="specialist-dashboard.jsp">Dashboard</a>
+        <a class="<%= paginaCurenta.endsWith("/specialist.jsp") ? "active" : "" %>" href="specialist.jsp">Packages</a>
+        <a class="<%= paginaCurenta.endsWith("/reports.jsp") ? "active" : "" %>" href="reports.jsp">Performance</a>
     <% } else if ("Antreprenor".equals(rolMeniu)) { %>
-        <a href="client-dashboard.jsp">Dashboard</a>
-        <a href="plans.jsp">Subscriptions</a>
-        <a href="campaigns.jsp">Campaigns</a>
-        <a href="reports.jsp">Reports</a>
-        <a href="billing.jsp">Billing</a>
-    <% } else { %>
-        <a href="plans.jsp">Subscriptions</a>
-        <a href="login.jsp">Login</a>
+        <a class="<%= paginaCurenta.endsWith("/index.jsp") || paginaCurenta.endsWith("/") ? "active" : "" %>" href="index.jsp">Home</a>
+        <a class="<%= paginaCurenta.endsWith("/client-dashboard.jsp") ? "active" : "" %>" href="client-dashboard.jsp">Dashboard</a>
+        <a class="<%= paginaCurenta.endsWith("/plans.jsp") ? "active" : "" %>" href="plans.jsp">Subscriptions</a>
+        <a class="<%= paginaCurenta.endsWith("/campaigns.jsp") ? "active" : "" %>" href="campaigns.jsp">Campaigns</a>
+        <a class="<%= paginaCurenta.endsWith("/reports.jsp") ? "active" : "" %>" href="reports.jsp">Reports</a>
+        <a class="<%= paginaCurenta.endsWith("/billing.jsp") ? "active" : "" %>" href="billing.jsp">Billing</a>
     <% } %>
 </nav>

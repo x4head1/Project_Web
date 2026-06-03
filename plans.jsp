@@ -62,10 +62,34 @@
                             ResultSet subs = beanSub.vedeSubscriptii(idUtilizator);
                             while (subs.next()) {
                                 areSubscriptii = true;
+                                String statusPachet = "";
+                                try {
+                                    Class.forName("com.mysql.cj.jdbc.Driver");
+                                    try (Connection conStatus = DriverManager.getConnection(
+                                            "jdbc:mysql://localhost:3306/reachly?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+                                            "root", "12345");
+                                         PreparedStatement psStatus = conStatus.prepareStatement("SELECT status FROM pachete WHERE id_pachet = ?;")) {
+                                        psStatus.setInt(1, subs.getInt("id_pachet"));
+                                        ResultSet rsStatus = psStatus.executeQuery();
+                                        if (rsStatus.next()) {
+                                            statusPachet = rsStatus.getString("status");
+                                        }
+                                    }
+                                } catch (Exception ignored) {
+                                    statusPachet = "";
+                                }
+                                boolean pachetProblema = !"Published".equals(statusPachet);
                     %>
                     <tr>
-                        <td><%= subs.getString("nume_pachet") %></td>
-                        <td><span class="pill"><%= subs.getString("status") %></span></td>
+                        <td>
+                            <span class="inline-status">
+                                <%= subs.getString("nume_pachet") %>
+                                <% if (pachetProblema) { %>
+                                    <span class="issue-dot" title="This package is no longer available">!</span>
+                                <% } %>
+                            </span>
+                        </td>
+                        <td><span class="pill <%= subs.getInt("recurenta_activa") == 1 ? "pill-active" : "pill-stopped" %>"><%= subs.getInt("recurenta_activa") == 1 ? "Active" : "Stopped" %></span></td>
                         <td><%= subs.getString("data_start") %> - <%= subs.getString("data_final") %></td>
                         <td><%= subs.getInt("recurenta_activa") == 1 ? "Active" : "Disabled" %></td>
                         <td><%= subs.getDouble("pret_lunar") %> RON</td>
