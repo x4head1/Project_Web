@@ -40,7 +40,11 @@
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-    <header class="topbar"><a class="brand" href="index.jsp">Reachly</a><%@ include file="meniu.jspf" %></header>
+    <header class="topbar">
+        <a class="brand" href="index.jsp">Reachly</a>
+        <%@ include file="meniu.jspf" %>
+        <a class="link-button" href="index.jsp">Home</a>
+    </header>
     <main class="layout login-layout">
         <section class="panel">
             <p class="eyebrow">Choose interface</p>
