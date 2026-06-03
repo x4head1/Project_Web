@@ -29,9 +29,43 @@
                 beanPost.asociazaSubscriptie(Integer.parseInt(request.getParameter("id_campanie")),
                         Integer.parseInt(request.getParameter("id_subscriptie")), idUtilizator);
                 mesaj = "Subscription has been linked to the campaign.";
+            } else if ("unlink".equals(actiune)) {
+                Class.forName("com.mysql.cj.jdbc.Driver");
+                try (Connection con = DriverManager.getConnection(
+                        "jdbc:mysql://localhost:3306/reachly?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+                        "root", "12345");
+                     PreparedStatement ps = con.prepareStatement(
+                        "UPDATE campanii SET id_subscriptie = NULL, status = 'Inactive' WHERE id_campanie = ? AND id_utilizator = ?;")) {
+                    ps.setInt(1, Integer.parseInt(request.getParameter("id_campanie")));
+                    ps.setInt(2, idUtilizator);
+                    int updated = ps.executeUpdate();
+                    mesaj = updated > 0 ? "Subscription has been unlinked from the campaign." : "Campaign could not be updated.";
+                }
             } else if ("sterge".equals(actiune)) {
-                beanPost.stergeCampanie(Integer.parseInt(request.getParameter("id_campanie")), idUtilizator);
-                mesaj = "Inactive campaign has been deleted.";
+                Class.forName("com.mysql.cj.jdbc.Driver");
+                try (Connection con = DriverManager.getConnection(
+                        "jdbc:mysql://localhost:3306/reachly?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+                        "root", "12345")) {
+                    int idCampanie = Integer.parseInt(request.getParameter("id_campanie"));
+                    con.setAutoCommit(false);
+                    try (PreparedStatement deleteReports = con.prepareStatement(
+                                "DELETE r FROM rapoarte r INNER JOIN campanii c ON r.id_campanie = c.id_campanie WHERE c.id_campanie = ? AND c.id_utilizator = ?;");
+                         PreparedStatement deleteCampaign = con.prepareStatement(
+                                "DELETE FROM campanii WHERE id_campanie = ? AND id_utilizator = ?;")) {
+                        deleteReports.setInt(1, idCampanie);
+                        deleteReports.setInt(2, idUtilizator);
+                        deleteReports.executeUpdate();
+
+                        deleteCampaign.setInt(1, idCampanie);
+                        deleteCampaign.setInt(2, idUtilizator);
+                        int deleted = deleteCampaign.executeUpdate();
+                        con.commit();
+                        mesaj = deleted > 0 ? "Campaign has been deleted." : "This campaign could not be deleted.";
+                    } catch (Exception e) {
+                        con.rollback();
+                        throw e;
+                    }
+                }
             } else if ("raport".equals(actiune)) {
                 beanPost.genereazaRaportDemo(Integer.parseInt(request.getParameter("id_campanie")), idUtilizator);
                 mesaj = "Demo report generated.";
@@ -104,9 +138,14 @@
                         <button type="submit">Report</button>
                     </form>
                     <form method="post" action="campaigns.jsp">
+                        <input type="hidden" name="actiune" value="unlink">
+                        <input type="hidden" name="id_campanie" value="<%= rs.getInt("id_campanie") %>">
+                        <button class="warning-button" type="submit">Unlink</button>
+                    </form>
+                    <form method="post" action="campaigns.jsp">
                         <input type="hidden" name="actiune" value="sterge">
                         <input type="hidden" name="id_campanie" value="<%= rs.getInt("id_campanie") %>">
-                        <button type="submit">Delete</button>
+                        <button class="danger-button" type="submit">Delete</button>
                     </form>
                 </div>
             </article>

@@ -5,6 +5,7 @@
     int totalCampanii = 0;
     double venit = 0;
     String mesajDb = "";
+    Integer idUtilizatorIndex = (Integer) session.getAttribute("id_utilizator");
     JavaBean bean = new JavaBean();
     try {
         bean.connect();
@@ -28,8 +29,12 @@
         <a class="brand" href="index.jsp">Reachly</a>
         <%@ include file="meniu.jspf" %>
         <div class="auth-links">
-            <a href="login.jsp">Login</a>
-            <a class="button small" href="register.jsp">Register</a>
+            <% if (idUtilizatorIndex == null) { %>
+                <a href="login.jsp">Login</a>
+                <a class="button small" href="register.jsp">Register</a>
+            <% } else { %>
+                <a class="link-button" href="logout.jsp">Logout</a>
+            <% } %>
         </div>
     </header>
 
